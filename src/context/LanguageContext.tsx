@@ -1,0 +1,38 @@
+'use client';
+
+import React, { createContext, useContext, useState, useEffect } from 'react';
+import { Locale, getDictionary, Dictionary } from '@/i18n/dictionaries';
+
+type LanguageContextType = {
+    locale: Locale;
+    setLocale: (locale: Locale) => void;
+    dict: Dictionary;
+    selectedService: string;
+    setSelectedService: (service: string) => void;
+};
+
+const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+    const [locale, setLocale] = useState<Locale>('es');
+    const [dict, setDict] = useState<Dictionary>(getDictionary('es'));
+    const [selectedService, setSelectedService] = useState<string>('');
+
+    useEffect(() => {
+        setDict(getDictionary(locale));
+    }, [locale]);
+
+    return (
+        <LanguageContext.Provider value={{ locale, setLocale, dict, selectedService, setSelectedService }}>
+            {children}
+        </LanguageContext.Provider>
+    );
+}
+
+export function useLanguage() {
+    const context = useContext(LanguageContext);
+    if (context === undefined) {
+        throw new Error('useLanguage must be used within a LanguageProvider');
+    }
+    return context;
+}
